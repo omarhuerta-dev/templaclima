@@ -103,8 +103,9 @@
     <div class="grupo">
       <label for="fotos">Subir fotos (podés seleccionar varias, o sacarlas directo con la cámara del celular)</label>
       <input type="file" id="fotos" name="fotos" accept="image/*" capture="environment" multiple />
-      <div class="ayuda">Máximo 12 fotos, hasta 12 MB cada una.</div>
+      <div class="ayuda">Máximo 12 fotos, hasta 12 MB cada una. Después de elegirlas podés escribirle un comentario a cada una (por ejemplo "Filtro sucio antes de la limpieza") — aparece debajo de la foto en el informe.</div>
     </div>
+    <div id="fotos-preview" class="fotos-preview"></div>
   </div>
 
   <div class="tarjeta">
@@ -112,5 +113,38 @@
     <button type="submit" class="boton">Guardar visita y generar comentario técnico</button>
   </div>
 </form>
+
+<script>
+  (function () {
+    var input = document.getElementById('fotos');
+    var preview = document.getElementById('fotos-preview');
+
+    input.addEventListener('change', function () {
+      preview.innerHTML = '';
+      var archivos = Array.prototype.slice.call(input.files || []);
+
+      archivos.forEach(function (archivo, i) {
+        var card = document.createElement('div');
+        card.className = 'foto-preview-card';
+
+        var img = document.createElement('img');
+        img.src = URL.createObjectURL(archivo);
+        card.appendChild(img);
+
+        var nombre = document.createElement('div');
+        nombre.className = 'foto-preview-nombre';
+        nombre.textContent = 'Foto ' + (i + 1);
+        card.appendChild(nombre);
+
+        var textarea = document.createElement('textarea');
+        textarea.name = 'foto_comentarios';
+        textarea.placeholder = 'Comentario para esta foto (opcional)';
+        card.appendChild(textarea);
+
+        preview.appendChild(card);
+      });
+    });
+  })();
+</script>
 
 <%- include('partials/footer') %>

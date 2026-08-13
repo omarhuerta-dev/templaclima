@@ -141,13 +141,15 @@ router.post('/visitas', requireLogin, upload.array('fotos', 12), async (req, res
   const visitaId = info.lastInsertRowid;
 
   if (req.files && req.files.length) {
+    const comentariosFotos = [].concat(b.foto_comentarios || []);
     const destDir = path.join(uploadsRoot, String(visitaId));
     fs.mkdirSync(destDir, { recursive: true });
-    const insertFoto = db.prepare('INSERT INTO fotos (visita_id, archivo) VALUES (?, ?)');
-    req.files.forEach((f) => {
+    const insertFoto = db.prepare('INSERT INTO fotos (visita_id, archivo, comentario) VALUES (?, ?, ?)');
+    req.files.forEach((f, i) => {
       const destino = path.join(destDir, f.filename);
       fs.renameSync(f.path, destino);
-      insertFoto.run(visitaId, f.filename);
+      const comentario = (comentariosFotos[i] || '').trim() || null;
+      insertFoto.run(visitaId, f.filename, comentario);
     });
   }
 

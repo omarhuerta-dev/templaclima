@@ -52,9 +52,19 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     visita_id INTEGER NOT NULL REFERENCES visitas(id) ON DELETE CASCADE,
     archivo TEXT NOT NULL,
+    comentario TEXT,
     creado_en TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `);
+
+// Migracion liviana: agrega la columna "comentario" a fotos si la base de
+// datos ya existia de una version anterior del sistema (SQLite no soporta
+// "ADD COLUMN IF NOT EXISTS", asi que se revisa a mano).
+const columnasFotos = db.prepare('PRAGMA table_info(fotos)').all();
+if (!columnasFotos.some((c) => c.name === 'comentario')) {
+  db.exec('ALTER TABLE fotos ADD COLUMN comentario TEXT');
+  console.log('[setup] Migracion aplicada: fotos.comentario');
+}
 
 // Seed del usuario administrador inicial, si no existe ninguno
 const existeAlguno = db.prepare('SELECT COUNT(*) AS c FROM usuarios').get();

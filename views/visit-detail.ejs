@@ -49,10 +49,13 @@
 <div class="tarjeta">
   <h2>Fotos</h2>
   <div class="fotos-grid">
-    <% fotos.forEach(function(f) { %>
-      <a href="/uploads/<%= visita.id %>/<%= f.archivo %>" target="_blank">
-        <img src="/uploads/<%= visita.id %>/<%= f.archivo %>" alt="Foto de la visita" />
-      </a>
+    <% fotos.forEach(function(f, i) { %>
+      <figure>
+        <a href="/uploads/<%= visita.id %>/<%= f.archivo %>" target="_blank">
+          <img src="/uploads/<%= visita.id %>/<%= f.archivo %>" alt="Foto <%= i + 1 %> de la visita" />
+        </a>
+        <figcaption>Foto <%= i + 1 %><% if (f.comentario) { %>: <%= f.comentario %><% } %></figcaption>
+      </figure>
     <% }) %>
   </div>
 </div>
