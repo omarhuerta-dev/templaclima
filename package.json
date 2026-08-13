@@ -4,12 +4,13 @@
   "description": "Sistema de informes de visita para tecnicos de climatizacion - Templaclima",
   "main": "src/server.js",
   "scripts": {
-    "start": "node --experimental-sqlite src/server.js",
-    "dev": "node --experimental-sqlite src/server.js"
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
     "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.5.0",
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "express": "^4.21.1",
@@ -18,6 +19,6 @@
     "pdfkit": "^0.15.1"
   },
   "engines": {
-    "node": ">=22.5.0"
+    "node": "22.x"
   }
 }

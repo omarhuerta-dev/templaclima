@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-const { DatabaseSync } = require('node:sqlite');
+const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 
 // DATA_DIR permite apuntar a un disco persistente (por ejemplo en Render:
@@ -11,7 +11,7 @@ const dataDir = process.env.DATA_DIR
   : path.join(__dirname, '..', 'data');
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
-const db = new DatabaseSync(path.join(dataDir, 'visitas.sqlite'));
+const db = new Database(path.join(dataDir, 'visitas.sqlite'));
 // Se usa el modo de journal por defecto (DELETE) en lugar de WAL: WAL necesita
 // archivos auxiliares (-wal, -shm) con locking de archivos que en algunos
 // discos persistentes de hosting en la nube no funciona de forma confiable
