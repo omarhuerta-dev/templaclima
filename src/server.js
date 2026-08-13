@@ -42,6 +42,25 @@ app.use((req, res) => {
   res.status(404).send('Página no encontrada.');
 });
 
+// Manejador de errores centralizado: si cualquier ruta tira una excepcion,
+// esto evita que el proceso entero se caiga - queda un log claro y el
+// usuario ve un error prolijo en vez de que el sitio deje de responder.
+app.use((err, req, res, next) => {
+  console.error('[error]', err);
+  if (res.headersSent) return next(err);
+  res.status(500).send('Ocurrió un error inesperado. Por favor intentá de nuevo en unos segundos.');
+});
+
+// Red de seguridad final: si algo se escapa de todos los try/catch (por
+// ejemplo un error async sin manejar), lo logueamos en vez de dejar que
+// Node mate el proceso sin explicacion.
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('[unhandledRejection]', err);
+});
+
 app.listen(PORT, () => {
   console.log(`Informe de visitas - Templaclima corriendo en http://localhost:${PORT}`);
 });

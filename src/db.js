@@ -12,7 +12,12 @@ const dataDir = process.env.DATA_DIR
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
 const db = new DatabaseSync(path.join(dataDir, 'visitas.sqlite'));
-db.exec('PRAGMA journal_mode = WAL;');
+// Se usa el modo de journal por defecto (DELETE) en lugar de WAL: WAL necesita
+// archivos auxiliares (-wal, -shm) con locking de archivos que en algunos
+// discos persistentes de hosting en la nube no funciona de forma confiable
+// y puede hacer que el proceso se caiga en la primera escritura "en caliente".
+// Con el volumen de esta app (equipo chico, pocas visitas por dia) el modo
+// por defecto es mas que suficiente.
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS usuarios (
