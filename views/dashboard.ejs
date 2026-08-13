@@ -1,0 +1,41 @@
+<% var titulo = 'Visitas' %>
+<%- include('partials/header') %>
+
+<h1>Informes de visita</h1>
+
+<div class="tarjeta">
+  <a href="/visitas/nueva" class="boton">+ Registrar nueva visita</a>
+</div>
+
+<div class="tarjeta">
+  <% if (visitas.length === 0) { %>
+    <p>Todavía no hay visitas registradas.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Equipo</th>
+          <% if (usuario.rol === 'admin') { %><th>Técnico</th><% } %>
+          <th>Comentario</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% visitas.forEach(function(v) { %>
+          <tr>
+            <td><%= v.fecha_visita %></td>
+            <td><%= v.cliente_nombre %></td>
+            <td><%= v.tipo_equipo || '-' %></td>
+            <% if (usuario.rol === 'admin') { %><td><%= v.tecnico_nombre %></td><% } %>
+            <td><span class="etiqueta <%= v.comentario_generado_con %>"><%= v.comentario_generado_con === 'ia' ? 'IA' : 'plantilla' %></span></td>
+            <td><a href="/visitas/<%= v.id %>" class="boton chico secundario">Ver</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

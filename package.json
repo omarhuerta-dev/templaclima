@@ -1,0 +1,23 @@
+{
+  "name": "informe-visitas-templaclima",
+  "version": "1.0.0",
+  "description": "Sistema de informes de visita para tecnicos de climatizacion - Templaclima",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite src/server.js",
+    "dev": "node --experimental-sqlite src/server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.1",
+    "pdfkit": "^0.15.1"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

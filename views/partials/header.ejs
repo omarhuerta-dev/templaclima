@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= typeof titulo !== 'undefined' ? titulo + ' - ' + companyName : companyName %></title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="marca">
+      <img src="/img/logo.png" alt="<%= companyName %>" class="logo-topbar" />
+      <span> · Informes de visita</span>
+    </div>
+    <% if (typeof usuario !== 'undefined' && usuario) { %>
+      <nav>
+        <span style="margin-right:8px; font-size:0.9rem;">👤 <%= usuario.nombre %></span>
+        <a href="/">Visitas</a>
+        <a href="/visitas/nueva">+ Nueva visita</a>
+        <% if (usuario.rol === 'admin') { %>
+          <a href="/admin/tecnicos">Técnicos</a>
+        <% } %>
+        <form action="/logout" method="post" style="display:inline;">
+          <button type="submit">Salir</button>
+        </form>
+      </nav>
+    <% } %>
+  </div>
+  <div class="contenedor">

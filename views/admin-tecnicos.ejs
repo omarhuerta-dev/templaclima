@@ -1,0 +1,58 @@
+<% var titulo = 'Técnicos' %>
+<%- include('partials/header') %>
+
+<h1>Técnicos</h1>
+
+<% if (error) { %><div class="mensaje-error"><%= error %></div><% } %>
+<% if (ok) { %><div class="mensaje-ok"><%= ok %></div><% } %>
+
+<div class="tarjeta">
+  <h2>Agregar técnico</h2>
+  <form method="post" action="/admin/tecnicos">
+    <div class="fila">
+      <div class="grupo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" required />
+      </div>
+      <div class="grupo">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+    </div>
+    <div class="fila">
+      <div class="grupo">
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+      <div class="grupo">
+        <label for="rol">Rol</label>
+        <select id="rol" name="rol">
+          <option value="tecnico">Técnico (ve solo sus visitas)</option>
+          <option value="admin">Administrador (ve todas las visitas)</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="boton">Agregar técnico</button>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <h2>Usuarios existentes</h2>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Alta</th></tr>
+    </thead>
+    <tbody>
+      <% tecnicos.forEach(function(t) { %>
+        <tr>
+          <td><%= t.nombre %></td>
+          <td><%= t.email %></td>
+          <td><%= t.rol %></td>
+          <td><%= t.creado_en %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/footer') %>

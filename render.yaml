@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: informe-visitas-templaclima
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_NAME
+        value: Administrador
+      - key: ADMIN_EMAIL
+        value: admin@templaclima.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: COMPANY_NAME
+        value: Templaclima
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: datos-templaclima
+      mountPath: /data
+      sizeGB: 1

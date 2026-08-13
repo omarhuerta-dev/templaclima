@@ -1,0 +1,61 @@
+<% var titulo = 'Visita #' + visita.id %>
+<%- include('partials/header') %>
+
+<h1>Visita de <%= visita.cliente_nombre %></h1>
+
+<div class="tarjeta">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <span class="etiqueta <%= visita.comentario_generado_con %>"><%= visita.comentario_generado_con === 'ia' ? 'Comentario con IA' : 'Comentario con plantilla' %></span>
+    <a class="boton" href="/visitas/<%= visita.id %>/pdf" target="_blank">Ver / descargar PDF</a>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <h2>Datos del cliente</h2>
+  <div class="dato"><b>Cliente:</b> <%= visita.cliente_nombre %></div>
+  <div class="dato"><b>Dirección:</b> <%= visita.cliente_direccion || '-' %></div>
+  <div class="dato"><b>Teléfono:</b> <%= visita.cliente_telefono || '-' %></div>
+  <div class="dato"><b>Email:</b> <%= visita.cliente_email || '-' %></div>
+  <div class="dato"><b>Fecha de visita:</b> <%= visita.fecha_visita %></div>
+  <% if (usuario.rol === 'admin') { %>
+    <div class="dato"><b>Técnico:</b> <%= visita.tecnico_nombre %></div>
+  <% } %>
+</div>
+
+<div class="tarjeta">
+  <h2>Detalle de la visita</h2>
+  <div class="dato"><b>Tipo de equipo:</b> <%= visita.tipo_equipo || '-' %></div>
+  <div class="dato"><b>Marca / modelo:</b> <%= visita.marca_modelo || '-' %></div>
+  <div class="dato"><b>Motivo:</b> <%= visita.motivo_visita || '-' %></div>
+  <div class="dato"><b>Estado del equipo:</b> <%= visita.estado_equipo || '-' %></div>
+  <%
+    var trabajos = [];
+    try { trabajos = JSON.parse(visita.trabajos_realizados || '[]'); } catch (e) {}
+  %>
+  <% if (trabajos.length) { %>
+    <div class="dato"><b>Tareas realizadas:</b></div>
+    <ul>
+      <% trabajos.forEach(function(t) { %><li><%= t %></li><% }) %>
+    </ul>
+  <% } %>
+</div>
+
+<div class="tarjeta">
+  <h2>Comentario técnico</h2>
+  <div class="comentario-ia"><%= visita.comentario_ia %></div>
+</div>
+
+<% if (fotos.length) { %>
+<div class="tarjeta">
+  <h2>Fotos</h2>
+  <div class="fotos-grid">
+    <% fotos.forEach(function(f) { %>
+      <a href="/uploads/<%= visita.id %>/<%= f.archivo %>" target="_blank">
+        <img src="/uploads/<%= visita.id %>/<%= f.archivo %>" alt="Foto de la visita" />
+      </a>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>
