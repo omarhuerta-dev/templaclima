@@ -139,19 +139,7 @@ router.post('/visitas', requireLogin, upload.array('fotos', 12), async (req, res
   );
 
   const visitaId = info.lastInsertRowid;
-
-  if (req.files && req.files.length) {
-    const comentariosFotos = [].concat(b.foto_comentarios || []);
-    const destDir = path.join(uploadsRoot, String(visitaId));
-    fs.mkdirSync(destDir, { recursive: true });
-    const insertFoto = db.prepare('INSERT INTO fotos (visita_id, archivo, comentario) VALUES (?, ?, ?)');
-    req.files.forEach((f, i) => {
-      const destino = path.join(destDir, f.filename);
-      fs.renameSync(f.path, destino);
-      const comentario = (comentariosFotos[i] || '').trim() || null;
-      insertFoto.run(visitaId, f.filename, comentario);
-    });
-  }
+  guardarFotosSubidas(visitaId, req.files, b.foto_comentarios);
 
   res.redirect(`/visitas/${visitaId}`);
 });
@@ -178,12 +166,15 @@ router.get('/visitas/:id/editar', requireLogin, (req, res, next) => {
       trabajos = [];
     }
 
+    const fotosExistentes = db.prepare('SELECT * FROM fotos WHERE visita_id = ?').all(visita.id);
+
     res.render('visit-new', {
       trabajosDisponibles: TRABAJOS_DISPONIBLES,
       usuario: req.session.usuario,
       error: null,
       modoEdicion: true,
       visitaId: visita.id,
+      fotosExistentes,
       valores: {
         cliente_nombre: visita.cliente_nombre,
         cliente_direccion: visita.cliente_direccion,
@@ -203,21 +194,27 @@ router.get('/visitas/:id/editar', requireLogin, (req, res, next) => {
   }
 });
 
-router.post('/visitas/:id/editar', requireLogin, async (req, res, next) => {
+router.post('/visitas/:id/editar', requireLogin, upload.array('fotos', 12), async (req, res, next) => {
   try {
     const visita = obtenerVisitaAccesible(req);
-    if (!visita) return res.status(404).send('Visita no encontrada.');
+    if (!visita) {
+      limpiarArchivosTemp(req.files);
+      return res.status(404).send('Visita no encontrada.');
+    }
 
     const b = req.body;
     const trabajosSeleccionados = [].concat(b.trabajos_realizados || []).filter(Boolean);
 
     if (!b.cliente_nombre || !b.fecha_visita) {
+      limpiarArchivosTemp(req.files);
+      const fotosExistentes = db.prepare('SELECT * FROM fotos WHERE visita_id = ?').all(visita.id);
       return res.render('visit-new', {
         trabajosDisponibles: TRABAJOS_DISPONIBLES,
         usuario: req.session.usuario,
         error: 'El nombre del cliente y la fecha de visita son obligatorios.',
         modoEdicion: true,
         visitaId: visita.id,
+        fotosExistentes,
         valores: { ...b, trabajos_realizados: trabajosSeleccionados },
       });
     }
@@ -262,6 +259,8 @@ router.post('/visitas/:id/editar', requireLogin, async (req, res, next) => {
       comentario.generadoCon,
       visita.id
     );
+
+    guardarFotosSubidas(visita.id, req.files, b.foto_comentarios);
 
     res.redirect(`/visitas/${visita.id}`);
   } catch (e) {
@@ -315,6 +314,23 @@ function obtenerVisitaAccesible(req) {
 function limpiarArchivosTemp(files) {
   (files || []).forEach((f) => {
     fs.unlink(f.path, () => {});
+  });
+}
+
+// Mueve las fotos subidas (temporales) a la carpeta de la visita y guarda
+// el registro en la base de datos, junto con el comentario de cada una
+// (si vino). Se usa tanto al crear una visita como al editarla.
+function guardarFotosSubidas(visitaId, files, comentariosFotos) {
+  if (!files || !files.length) return;
+  const comentarios = [].concat(comentariosFotos || []);
+  const destDir = path.join(uploadsRoot, String(visitaId));
+  fs.mkdirSync(destDir, { recursive: true });
+  const insertFoto = db.prepare('INSERT INTO fotos (visita_id, archivo, comentario) VALUES (?, ?, ?)');
+  files.forEach((f, i) => {
+    const destino = path.join(destDir, f.filename);
+    fs.renameSync(f.path, destino);
+    const comentario = (comentarios[i] || '').trim() || null;
+    insertFoto.run(visitaId, f.filename, comentario);
   });
 }
 
