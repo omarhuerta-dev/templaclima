@@ -1,13 +1,24 @@
-<% var titulo = 'Nueva visita' %>
+<%
+  var modoEdicionActivo = typeof modoEdicion !== 'undefined' && modoEdicion;
+  var titulo = modoEdicionActivo ? 'Editar visita' : 'Nueva visita';
+  var accionForm = modoEdicionActivo ? ('/visitas/' + visitaId + '/editar') : '/visitas';
+  var trabajosSeleccionados = valores.trabajos_realizados || [];
+  function seleccionado(campo, valor) {
+    return valores[campo] === valor ? 'selected' : '';
+  }
+  function marcado(valor) {
+    return trabajosSeleccionados.indexOf(valor) !== -1 ? 'checked' : '';
+  }
+%>
 <%- include('partials/header') %>
 
-<h1>Registrar visita</h1>
+<h1><%= modoEdicionActivo ? 'Editar visita' : 'Registrar visita' %></h1>
 
 <% if (error) { %>
   <div class="mensaje-error"><%= error %></div>
 <% } %>
 
-<form method="post" action="/visitas" enctype="multipart/form-data">
+<form method="post" action="<%= accionForm %>" enctype="multipart/form-data">
   <div class="tarjeta">
     <h2>Datos del cliente</h2>
     <div class="grupo">
@@ -41,32 +52,32 @@
         <label for="tipo_equipo">Tipo de equipo</label>
         <select id="tipo_equipo" name="tipo_equipo">
           <option value="">-- Seleccionar --</option>
-          <option>Split (pared)</option>
-          <option>Cassette</option>
-          <option>Ducto / conducto</option>
-          <option>Multisplit</option>
-          <option>VRF / VRV</option>
-          <option>Chiller</option>
-          <option>Calefacción central</option>
-          <option>Piso radiante</option>
-          <option>Otro</option>
+          <option <%= seleccionado('tipo_equipo', 'Split (pared)') %>>Split (pared)</option>
+          <option <%= seleccionado('tipo_equipo', 'Cassette') %>>Cassette</option>
+          <option <%= seleccionado('tipo_equipo', 'Ducto / conducto') %>>Ducto / conducto</option>
+          <option <%= seleccionado('tipo_equipo', 'Multisplit') %>>Multisplit</option>
+          <option <%= seleccionado('tipo_equipo', 'VRF / VRV') %>>VRF / VRV</option>
+          <option <%= seleccionado('tipo_equipo', 'Chiller') %>>Chiller</option>
+          <option <%= seleccionado('tipo_equipo', 'Calefacción central') %>>Calefacción central</option>
+          <option <%= seleccionado('tipo_equipo', 'Piso radiante') %>>Piso radiante</option>
+          <option <%= seleccionado('tipo_equipo', 'Otro') %>>Otro</option>
         </select>
       </div>
       <div class="grupo">
         <label for="marca_modelo">Marca / modelo</label>
-        <input type="text" id="marca_modelo" name="marca_modelo" placeholder="Ej: Surrey Frío/Calor 3000w" />
+        <input type="text" id="marca_modelo" name="marca_modelo" placeholder="Ej: Surrey Frío/Calor 3000w" value="<%= valores.marca_modelo || '' %>" />
       </div>
     </div>
     <div class="grupo">
       <label for="motivo_visita">Motivo de la visita</label>
       <select id="motivo_visita" name="motivo_visita">
         <option value="">-- Seleccionar --</option>
-        <option>Mantenimiento preventivo</option>
-        <option>Reparación / mantenimiento correctivo</option>
-        <option>Instalación de equipo nuevo</option>
-        <option>Diagnóstico por falla reportada</option>
-        <option>Puesta en marcha</option>
-        <option>Revisión de garantía</option>
+        <option <%= seleccionado('motivo_visita', 'Mantenimiento preventivo') %>>Mantenimiento preventivo</option>
+        <option <%= seleccionado('motivo_visita', 'Reparación / mantenimiento correctivo') %>>Reparación / mantenimiento correctivo</option>
+        <option <%= seleccionado('motivo_visita', 'Instalación de equipo nuevo') %>>Instalación de equipo nuevo</option>
+        <option <%= seleccionado('motivo_visita', 'Diagnóstico por falla reportada') %>>Diagnóstico por falla reportada</option>
+        <option <%= seleccionado('motivo_visita', 'Puesta en marcha') %>>Puesta en marcha</option>
+        <option <%= seleccionado('motivo_visita', 'Revisión de garantía') %>>Revisión de garantía</option>
       </select>
     </div>
   </div>
@@ -75,7 +86,7 @@
     <h2>Tareas realizadas</h2>
     <div class="checklist">
       <% trabajosDisponibles.forEach(function(t) { %>
-        <label><input type="checkbox" name="trabajos_realizados" value="<%= t %>" /> <%= t %></label>
+        <label><input type="checkbox" name="trabajos_realizados" value="<%= t %>" <%= marcado(t) %> /> <%= t %></label>
       <% }) %>
     </div>
   </div>
@@ -84,36 +95,54 @@
     <h2>Observaciones del técnico</h2>
     <div class="grupo">
       <label for="observaciones_tecnico">Contá qué encontraste y qué hiciste (esto se usa para redactar el comentario técnico del informe)</label>
-      <textarea id="observaciones_tecnico" name="observaciones_tecnico" placeholder="Ej: equipo con bajo nivel de gas, se recargó y se probó funcionamiento en frío y calor, sin ruidos ni fugas..."></textarea>
+      <textarea id="observaciones_tecnico" name="observaciones_tecnico" placeholder="Ej: equipo con bajo nivel de gas, se recargó y se probó funcionamiento en frío y calor, sin ruidos ni fugas..."><%= valores.observaciones_tecnico || '' %></textarea>
     </div>
     <div class="grupo">
       <label for="estado_equipo">Estado del equipo al finalizar</label>
       <select id="estado_equipo" name="estado_equipo">
         <option value="">-- Seleccionar --</option>
-        <option>Funcionando correctamente</option>
-        <option>Funcionando con observaciones</option>
-        <option>Requiere repuesto / próxima visita</option>
-        <option>Fuera de servicio</option>
+        <option <%= seleccionado('estado_equipo', 'Funcionando correctamente') %>>Funcionando correctamente</option>
+        <option <%= seleccionado('estado_equipo', 'Funcionando con observaciones') %>>Funcionando con observaciones</option>
+        <option <%= seleccionado('estado_equipo', 'Requiere repuesto / próxima visita') %>>Requiere repuesto / próxima visita</option>
+        <option <%= seleccionado('estado_equipo', 'Fuera de servicio') %>>Fuera de servicio</option>
       </select>
     </div>
   </div>
 
-  <div class="tarjeta">
-    <h2>Fotos de la visita</h2>
-    <div class="grupo">
-      <label for="fotos">Subir fotos (podés elegirlas de la galería o sacarlas directo con la cámara del celular)</label>
-      <input type="file" id="fotos" name="fotos" accept="image/*" multiple />
-      <div class="ayuda">Máximo 12 fotos, hasta 12 MB cada una. Después de elegirlas podés escribirle un comentario a cada una (por ejemplo "Filtro sucio antes de la limpieza") — aparece debajo de la foto en el informe.</div>
+  <% if (!modoEdicionActivo) { %>
+    <div class="tarjeta">
+      <h2>Fotos de la visita</h2>
+      <div class="grupo">
+        <label for="fotos">Subir fotos (podés elegirlas de la galería o sacarlas directo con la cámara del celular)</label>
+        <input type="file" id="fotos" name="fotos" accept="image/*" multiple />
+        <div class="ayuda">Máximo 12 fotos, hasta 12 MB cada una. Después de elegirlas podés escribirle un comentario a cada una (por ejemplo "Filtro sucio antes de la limpieza") — aparece debajo de la foto en el informe.</div>
+      </div>
+      <div id="fotos-preview" class="fotos-preview"></div>
     </div>
-    <div id="fotos-preview" class="fotos-preview"></div>
-  </div>
+  <% } else { %>
+    <div class="tarjeta">
+      <p class="ayuda">Las fotos de esta visita no se modifican desde acá. Si hace falta sacar o agregar una foto, avisá al administrador.</p>
+    </div>
+  <% } %>
 
   <div class="tarjeta">
-    <p class="ayuda" style="margin-bottom:12px;">Al guardar, el comentario técnico del informe se redacta automáticamente a partir de estos datos.</p>
-    <button type="submit" class="boton">Guardar visita y generar comentario técnico</button>
+    <p class="ayuda" style="margin-bottom:12px;">
+      <% if (modoEdicionActivo) { %>
+        Al guardar los cambios, el comentario técnico se vuelve a redactar automáticamente con los datos actualizados.
+      <% } else { %>
+        Al guardar, el comentario técnico del informe se redacta automáticamente a partir de estos datos.
+      <% } %>
+    </p>
+    <button type="submit" class="boton">
+      <%= modoEdicionActivo ? 'Guardar cambios' : 'Guardar visita y generar comentario técnico' %>
+    </button>
+    <% if (modoEdicionActivo) { %>
+      <a href="/visitas/<%= visitaId %>" class="boton secundario" style="margin-left:8px;">Cancelar</a>
+    <% } %>
   </div>
 </form>
 
+<% if (!modoEdicionActivo) { %>
 <script>
   (function () {
     var input = document.getElementById('fotos');
@@ -146,5 +175,6 @@
     });
   })();
 </script>
+<% } %>
 
 <%- include('partials/footer') %>

@@ -164,6 +164,111 @@ router.get('/visitas/:id', requireLogin, (req, res) => {
   res.render('visit-detail', { visita, fotos, usuario: req.session.usuario });
 });
 
+router.get('/visitas/:id/editar', requireLogin, (req, res, next) => {
+  try {
+    // obtenerVisitaAccesible ya permite solo al admin o al tecnico dueño de
+    // la visita, que es exactamente el permiso que necesitamos para editar.
+    const visita = obtenerVisitaAccesible(req);
+    if (!visita) return res.status(404).send('Visita no encontrada.');
+
+    let trabajos = [];
+    try {
+      trabajos = JSON.parse(visita.trabajos_realizados || '[]');
+    } catch (e) {
+      trabajos = [];
+    }
+
+    res.render('visit-new', {
+      trabajosDisponibles: TRABAJOS_DISPONIBLES,
+      usuario: req.session.usuario,
+      error: null,
+      modoEdicion: true,
+      visitaId: visita.id,
+      valores: {
+        cliente_nombre: visita.cliente_nombre,
+        cliente_direccion: visita.cliente_direccion,
+        cliente_telefono: visita.cliente_telefono,
+        cliente_email: visita.cliente_email,
+        fecha_visita: visita.fecha_visita,
+        tipo_equipo: visita.tipo_equipo,
+        marca_modelo: visita.marca_modelo,
+        motivo_visita: visita.motivo_visita,
+        trabajos_realizados: trabajos,
+        observaciones_tecnico: visita.observaciones_tecnico,
+        estado_equipo: visita.estado_equipo,
+      },
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post('/visitas/:id/editar', requireLogin, async (req, res, next) => {
+  try {
+    const visita = obtenerVisitaAccesible(req);
+    if (!visita) return res.status(404).send('Visita no encontrada.');
+
+    const b = req.body;
+    const trabajosSeleccionados = [].concat(b.trabajos_realizados || []).filter(Boolean);
+
+    if (!b.cliente_nombre || !b.fecha_visita) {
+      return res.render('visit-new', {
+        trabajosDisponibles: TRABAJOS_DISPONIBLES,
+        usuario: req.session.usuario,
+        error: 'El nombre del cliente y la fecha de visita son obligatorios.',
+        modoEdicion: true,
+        visitaId: visita.id,
+        valores: { ...b, trabajos_realizados: trabajosSeleccionados },
+      });
+    }
+
+    const visitaParaIA = {
+      cliente_nombre: b.cliente_nombre,
+      tipo_equipo: b.tipo_equipo,
+      marca_modelo: b.marca_modelo,
+      motivo_visita: b.motivo_visita,
+      trabajos_realizados_lista: trabajosSeleccionados,
+      observaciones_tecnico: b.observaciones_tecnico,
+      estado_equipo: b.estado_equipo,
+    };
+
+    let comentario;
+    try {
+      comentario = await generarComentarioTecnico(visitaParaIA);
+    } catch (e) {
+      comentario = { texto: b.observaciones_tecnico || '', generadoCon: 'plantilla' };
+    }
+
+    db.prepare(
+      `UPDATE visitas SET
+         cliente_nombre = ?, cliente_direccion = ?, cliente_telefono = ?, cliente_email = ?,
+         fecha_visita = ?, tipo_equipo = ?, marca_modelo = ?, motivo_visita = ?,
+         trabajos_realizados = ?, observaciones_tecnico = ?, estado_equipo = ?,
+         comentario_ia = ?, comentario_generado_con = ?
+       WHERE id = ?`
+    ).run(
+      b.cliente_nombre,
+      b.cliente_direccion || null,
+      b.cliente_telefono || null,
+      b.cliente_email || null,
+      b.fecha_visita,
+      b.tipo_equipo || null,
+      b.marca_modelo || null,
+      b.motivo_visita || null,
+      JSON.stringify(trabajosSeleccionados),
+      b.observaciones_tecnico || null,
+      b.estado_equipo || null,
+      comentario.texto,
+      comentario.generadoCon,
+      visita.id
+    );
+
+    res.redirect(`/visitas/${visita.id}`);
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.get('/uploads/:visitaId/:archivo', requireLogin, (req, res) => {
   const visita = db.prepare('SELECT * FROM visitas WHERE id = ?').get(req.params.visitaId);
   if (!visita) return res.status(404).send('No encontrado.');

@@ -1,4 +1,7 @@
-<% var titulo = 'Visita #' + visita.id %>
+<%
+  var titulo = 'Visita #' + visita.id;
+  var puedeEditar = usuario.rol === 'admin' || visita.tecnico_id === usuario.id;
+%>
 <%- include('partials/header') %>
 
 <h1>Visita de <%= visita.cliente_nombre %></h1>
@@ -6,7 +9,12 @@
 <div class="tarjeta">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     <span class="etiqueta <%= visita.comentario_generado_con %>"><%= visita.comentario_generado_con === 'ia' ? 'Comentario con IA' : 'Comentario con plantilla' %></span>
-    <a class="boton" href="/visitas/<%= visita.id %>/pdf" target="_blank">Ver / descargar PDF</a>
+    <div>
+      <% if (puedeEditar) { %>
+        <a class="boton secundario" href="/visitas/<%= visita.id %>/editar" style="margin-right:8px;">Editar</a>
+      <% } %>
+      <a class="boton" href="/visitas/<%= visita.id %>/pdf" target="_blank">Ver / descargar PDF</a>
+    </div>
   </div>
 </div>
 
