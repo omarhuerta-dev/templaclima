@@ -121,7 +121,47 @@ function campo(doc, etiqueta, valor) {
     .text(`${etiqueta}: `, MARGEN, doc.y, { continued: true, width: ANCHO_UTIL })
     .font('Helvetica')
     .fillColor('#000000')
-    .text(valor);
+    .text(limpiarTexto(valor));
+}
+
+// La fuente estandar del PDF (Helvetica) solo entiende el set de caracteres
+// WinAnsi (los acentos y la ñ andan bien, ya probado). Pero el texto que
+// escriben los tecnicos desde el celular a veces trae saltos de linea
+// "raros" (los que insertan algunas apps de notas al copiar y pegar,
+// distintos del salto de linea normal) u otros caracteres de control
+// invisibles que esa fuente no sabe dibujar y termina mostrando un simbolo
+// random (por ejemplo "Ð"). Esta funcion normaliza esos saltos de linea a
+// uno normal y saca cualquier caracter de control que pueda romper el
+// dibujo, sin tocar los caracteres normales (incluidos acentos y ñ).
+function limpiarTexto(texto) {
+  if (texto === null || texto === undefined) return texto;
+
+  const separadorDeLinea = String.fromCharCode(0x2028); // LINE SEPARATOR
+  const separadorDeParrafo = String.fromCharCode(0x2029); // PARAGRAPH SEPARATOR
+  const siguienteLinea = String.fromCharCode(0x0085); // NEXT LINE (NEL)
+
+  const normalizado = String(texto)
+    .split('\r\n')
+    .join('\n')
+    .split(separadorDeLinea)
+    .join('\n')
+    .split(siguienteLinea)
+    .join('\n')
+    .split(separadorDeParrafo)
+    .join('\n\n')
+    .split('\r')
+    .join('\n');
+
+  let limpio = '';
+  for (let i = 0; i < normalizado.length; i++) {
+    const codigo = normalizado.charCodeAt(i);
+    const esControlInvisible = codigo <= 0x1f && codigo !== 0x0a && codigo !== 0x09;
+    const esDelete = codigo === 0x7f;
+    if (!esControlInvisible && !esDelete) {
+      limpio += normalizado[i];
+    }
+  }
+  return limpio;
 }
 
 function asegurarEspacio(doc, alturaNecesaria) {
@@ -163,7 +203,7 @@ function dibujarDetalleVisita(doc, visita, numero) {
     trabajos.forEach((t) => {
       const y = doc.y;
       doc.circle(MARGEN + 3, y + 4, 1.6).fill(AZUL);
-      doc.fillColor('#000000').text(t, MARGEN + 12, y, { width: ANCHO_UTIL - 12 });
+      doc.fillColor('#000000').text(limpiarTexto(t), MARGEN + 12, y, { width: ANCHO_UTIL - 12 });
     });
   }
 
@@ -193,7 +233,7 @@ function dibujarComentarioTecnico(doc, visita, numero) {
 
   asegurarEspacio(doc, 50);
   const yCaja = doc.y;
-  const texto = visita.comentario_ia || '(sin comentario técnico)';
+  const texto = limpiarTexto(visita.comentario_ia || '(sin comentario técnico)');
   const alturaTexto = doc.font('Helvetica').fontSize(10).heightOfString(texto, { width: ANCHO_UTIL - 28, align: 'justify' });
 
   doc.rect(MARGEN, yCaja, ANCHO_UTIL, alturaTexto + 24).fillAndStroke(GRIS_CLARO, BORDE);
@@ -230,7 +270,7 @@ function dibujarFotos(doc, fotos, numero) {
     // altura de la fila = imagen + numero + comentario (el mas alto de la fila)
     doc.font('Helvetica').fontSize(8.5);
     const alturasCaption = filaFotos.map((f) =>
-      doc.heightOfString(f.comentario || '', { width: anchoImg })
+      doc.heightOfString(limpiarTexto(f.comentario || ''), { width: anchoImg })
     );
     const alturaFila = altoImg + 16 + Math.max(...alturasCaption, 10) + espacio;
 
@@ -259,7 +299,7 @@ function dibujarFotos(doc, fotos, numero) {
           .font('Helvetica')
           .fontSize(8.5)
           .fillColor(GRIS)
-          .text(foto.comentario, x, doc.y, { width: anchoImg });
+          .text(limpiarTexto(foto.comentario), x, doc.y, { width: anchoImg });
       }
     });
 
@@ -277,7 +317,7 @@ function dibujarFirma(doc, tecnico) {
   doc
     .fontSize(9)
     .fillColor(GRIS)
-    .text(`Firma y aclaración — Técnico responsable: ${tecnico ? tecnico.nombre : ''}`, MARGEN, y + 6, {
+    .text(`Firma y aclaración — Técnico responsable: ${limpiarTexto(tecnico ? tecnico.nombre : '')}`, MARGEN, y + 6, {
       width: ANCHO_UTIL,
     });
 }
